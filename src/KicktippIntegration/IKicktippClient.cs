@@ -192,26 +192,13 @@ public interface IKicktippClient
 }
 
 /// <summary>
-/// Represents login credentials for kicktipp.de
-/// Used for dependency injection configuration
-/// </summary>
-public record KicktippCredentials(string Username, string Password)
-{
-    public bool IsValid => !string.IsNullOrEmpty(Username) && !string.IsNullOrEmpty(Password);
-}
-
-/// <summary>
-/// Configuration class for Kicktipp credentials
-/// Used with IOptions pattern for dependency injection
+/// Configuration for an existing Kicktipp login session.
 /// </summary>
 public class KicktippOptions
 {
     public const string ConfigurationSectionName = "Kicktipp";
-    
-    public string Username { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-    
-    public KicktippCredentials ToCredentials() => new(Username, Password);
+
+    public string LoginCookie { get; set; } = string.Empty;
 }
 
 /// <summary>

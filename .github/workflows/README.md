@@ -303,8 +303,7 @@ arena Sol/`high`, Luna/`medium`, Terra/`xhigh`, and Luna/`none`. No unresolved
 challenger slot is deployed.
 
 The arena validation workflow reserves
-`EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME` and
-`EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD`. The exact production,
+`EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE`. The exact production,
 copy, and challenger names are listed in Required Secrets below and asserted by
 the workflow contract. Do not create placeholder secrets or reuse one arena
 participant's pair for another.
@@ -342,23 +341,16 @@ workflows, `o3 medium`, dev shortcuts, or other WM26 model experiments.
 For model-specific posting identities, include the reasoning effort in the
 secret name whenever the workflow pins one. The preliminary
 `ehonda-ai-arena` `gpt-5-nano` / `minimal` workflows use
-`EHONDA_AI_ARENA_GPT_5_NANO_MINIMAL_KICKTIPP_USERNAME` and
-`EHONDA_AI_ARENA_GPT_5_NANO_MINIMAL_KICKTIPP_PASSWORD`.
+`EHONDA_AI_ARENA_GPT_5_NANO_MINIMAL_KICKTIPP_LOGIN_COOKIE`.
 The selected WM26 `o3 high` production workflows use
-`RABETRABAUKEN2026_KICKTIPP_USERNAME` /
-`RABETRABAUKEN2026_KICKTIPP_PASSWORD` for the primary community and
-`EHONDA_AI_ARENA_O3_HIGH_KICKTIPP_USERNAME` /
-`EHONDA_AI_ARENA_O3_HIGH_KICKTIPP_PASSWORD` for the secondary copy-posting
+`RABETRABAUKEN2026_KICKTIPP_LOGIN_COOKIE` for the primary community and
+`EHONDA_AI_ARENA_O3_HIGH_KICKTIPP_LOGIN_COOKIE` for the secondary copy-posting
 community.
 The additional historical self-contained WM26 workflows retain
-`EHONDA_AI_ARENA_O3_MEDIUM_KICKTIPP_USERNAME` /
-`EHONDA_AI_ARENA_O3_MEDIUM_KICKTIPP_PASSWORD`,
-`EHONDA_AI_ARENA_GPT_5_5_NONE_KICKTIPP_USERNAME` /
-`EHONDA_AI_ARENA_GPT_5_5_NONE_KICKTIPP_PASSWORD`,
-`EHONDA_AI_ARENA_GPT_5_5_XHIGH_KICKTIPP_USERNAME` /
-`EHONDA_AI_ARENA_GPT_5_5_XHIGH_KICKTIPP_PASSWORD`, and
-`EHONDA_AI_ARENA_GPT_5_4_NANO_NONE_KICKTIPP_USERNAME` /
-`EHONDA_AI_ARENA_GPT_5_4_NANO_NONE_KICKTIPP_PASSWORD`.
+`EHONDA_AI_ARENA_O3_MEDIUM_KICKTIPP_LOGIN_COOKIE`,
+`EHONDA_AI_ARENA_GPT_5_5_NONE_KICKTIPP_LOGIN_COOKIE`,
+`EHONDA_AI_ARENA_GPT_5_5_XHIGH_KICKTIPP_LOGIN_COOKIE`, and
+`EHONDA_AI_ARENA_GPT_5_4_NANO_NONE_KICKTIPP_LOGIN_COOKIE`.
 
 ## Example Communities
 
@@ -382,15 +374,12 @@ Each community requires its own set of secrets configured in the GitHub reposito
 
 For each community (replace `{COMMUNITY}` with uppercase community name with dashes replaced by underscores):
 
-- `{COMMUNITY}_KICKTIPP_USERNAME`: Kicktipp account username for this community
-- `{COMMUNITY}_KICKTIPP_PASSWORD`: Kicktipp account password for this community
+- `{COMMUNITY}_KICKTIPP_LOGIN_COOKIE`: Kicktipp login cookie value for this community
 
 Examples:
 
-- `TEST_COMMUNITY_KICKTIPP_USERNAME`
-- `TEST_COMMUNITY_KICKTIPP_PASSWORD`
-- `PROD_COMMUNITY_KICKTIPP_USERNAME`
-- `PROD_COMMUNITY_KICKTIPP_PASSWORD`
+- `TEST_COMMUNITY_KICKTIPP_LOGIN_COOKIE`
+- `PROD_COMMUNITY_KICKTIPP_LOGIN_COOKIE`
 
 ### Global Secrets (Shared Across Communities)
 
@@ -403,15 +392,14 @@ Examples:
 
 ### Bundesliga 2026/27 Model-Specific Prediction Secrets
 
-- `EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME`: username for the authorized self-contained Luna/none arena validation participant
-- `EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD`: password for the authorized self-contained Luna/none arena validation participant
-- `PES_SQUAD_KICKTIPP_USERNAME` / `PES_SQUAD_KICKTIPP_PASSWORD`: reference production community names; use remains gated by P0-21
-- `SCHADENSFRESSE_KICKTIPP_USERNAME` / `SCHADENSFRESSE_KICKTIPP_PASSWORD`: independent production community names; use remains gated by P0-21
-- `RELAXDAYS_TIPPT_KICKTIPP_USERNAME` / `RELAXDAYS_TIPPT_KICKTIPP_PASSWORD`: secondary production copy target
-- `EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_USERNAME` / `EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_PASSWORD`: arena production copy participant
-- `EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_USERNAME` / `EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_PASSWORD`: self-contained challenger
-- `EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_USERNAME` / `EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_PASSWORD`: self-contained challenger
-- `EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_USERNAME` / `EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_PASSWORD`: self-contained challenger
+- `EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE`: Kicktipp login cookie value for the authorized self-contained Luna/none arena validation participant
+- `PES_SQUAD_KICKTIPP_LOGIN_COOKIE`: reference production community names; use remains gated by P0-21
+- `SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE`: independent production community names; use remains gated by P0-21
+- `RELAXDAYS_TIPPT_KICKTIPP_LOGIN_COOKIE`: secondary production copy target
+- `EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_LOGIN_COOKIE`: arena production copy participant
+- `EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_LOGIN_COOKIE`: self-contained challenger
+- `EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_LOGIN_COOKIE`: self-contained challenger
+- `EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_LOGIN_COOKIE`: self-contained challenger
 
 The Owner confirmed all eight exact pairs above provisioned on 2026-08-27.
 This is not API enumeration, authentication, POST permission, or dispatch
@@ -419,27 +407,18 @@ evidence; P0-21 retains runtime use.
 
 ### WM26 Model-Specific Prediction Secrets
 
-- `EHONDA_AI_ARENA_O3_HIGH_KICKTIPP_USERNAME`: retained credential name for the historical ehonda-ai-arena WM26 o3/high secondary copy-posting workflows
-- `EHONDA_AI_ARENA_O3_HIGH_KICKTIPP_PASSWORD`: retained credential name for the historical ehonda-ai-arena WM26 o3/high secondary copy-posting workflows
-- `EHONDA_AI_ARENA_GPT_5_NANO_MINIMAL_KICKTIPP_USERNAME`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5-nano/minimal self-contained posting workflows
-- `EHONDA_AI_ARENA_GPT_5_NANO_MINIMAL_KICKTIPP_PASSWORD`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5-nano/minimal self-contained posting workflows
-- `EHONDA_AI_ARENA_O3_MEDIUM_KICKTIPP_USERNAME`: retained credential name for the historical ehonda-ai-arena WM26 o3/medium comparison workflows
-- `EHONDA_AI_ARENA_O3_MEDIUM_KICKTIPP_PASSWORD`: retained credential name for the historical ehonda-ai-arena WM26 o3/medium comparison workflows
-- `EHONDA_AI_ARENA_GPT_5_5_NONE_KICKTIPP_USERNAME`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.5/none posting workflows
-- `EHONDA_AI_ARENA_GPT_5_5_NONE_KICKTIPP_PASSWORD`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.5/none posting workflows
-- `EHONDA_AI_ARENA_GPT_5_5_XHIGH_KICKTIPP_USERNAME`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.5/xhigh posting workflows
-- `EHONDA_AI_ARENA_GPT_5_5_XHIGH_KICKTIPP_PASSWORD`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.5/xhigh posting workflows
-- `EHONDA_AI_ARENA_GPT_5_4_NANO_NONE_KICKTIPP_USERNAME`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.4-nano/none posting workflows
-- `EHONDA_AI_ARENA_GPT_5_4_NANO_NONE_KICKTIPP_PASSWORD`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.4-nano/none posting workflows
+- `EHONDA_AI_ARENA_O3_HIGH_KICKTIPP_LOGIN_COOKIE`: retained credential name for the historical ehonda-ai-arena WM26 o3/high secondary copy-posting workflows
+- `EHONDA_AI_ARENA_GPT_5_NANO_MINIMAL_KICKTIPP_LOGIN_COOKIE`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5-nano/minimal self-contained posting workflows
+- `EHONDA_AI_ARENA_O3_MEDIUM_KICKTIPP_LOGIN_COOKIE`: retained credential name for the historical ehonda-ai-arena WM26 o3/medium comparison workflows
+- `EHONDA_AI_ARENA_GPT_5_5_NONE_KICKTIPP_LOGIN_COOKIE`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.5/none posting workflows
+- `EHONDA_AI_ARENA_GPT_5_5_XHIGH_KICKTIPP_LOGIN_COOKIE`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.5/xhigh posting workflows
+- `EHONDA_AI_ARENA_GPT_5_4_NANO_NONE_KICKTIPP_LOGIN_COOKIE`: retained credential name for the historical ehonda-ai-arena WM26 gpt-5.4-nano/none posting workflows
 
 ### Context Collection Secrets
 
-- `PES_SQUAD_KICKTIPP_USERNAME`: Kicktipp username for pes-squad context collection
-- `PES_SQUAD_KICKTIPP_PASSWORD`: Kicktipp password for pes-squad context collection
-- `SCHADENSFRESSE_KICKTIPP_USERNAME`: Kicktipp username for schadensfresse context collection
-- `SCHADENSFRESSE_KICKTIPP_PASSWORD`: Kicktipp password for schadensfresse context collection
-- `RABETRABAUKEN2026_KICKTIPP_USERNAME`: Kicktipp username for rabetrabauken2026 WM26 context collection and o3/high primary production workflows
-- `RABETRABAUKEN2026_KICKTIPP_PASSWORD`: Kicktipp password for rabetrabauken2026 WM26 context collection and o3/high primary production workflows
+- `PES_SQUAD_KICKTIPP_LOGIN_COOKIE`: Kicktipp login cookie value for pes-squad context collection
+- `SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE`: Kicktipp login cookie value for schadensfresse context collection
+- `RABETRABAUKEN2026_KICKTIPP_LOGIN_COOKIE`: Kicktipp login cookie value for rabetrabauken2026 WM26 context collection and o3/high primary production workflows
 - `FIREBASE_PROJECT_ID`: Same Firebase project ID (shared with predictions)
 - `FIREBASE_SERVICE_ACCOUNT_JSON`: Same Firebase service account (shared with predictions)
 
@@ -453,7 +432,7 @@ To add support for a new community:
    - `{community-name}-bonus.yml`
 
 2. **Configure secrets in GitHub**:
-   - Add `{COMMUNITY}_KICKTIPP_USERNAME` secret
+   - Add `{COMMUNITY}_KICKTIPP_LOGIN_COOKIE` secret
    - Add `{COMMUNITY}_KICKTIPP_PASSWORD` secret
 
 3. **Customize configuration**:

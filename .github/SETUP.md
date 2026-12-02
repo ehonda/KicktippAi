@@ -12,11 +12,33 @@ Go to your GitHub repository → Settings → Secrets and variables → Actions,
 
 | Secret Name | Description | Example |
 |-------------|-------------|---------|
-| `KICKTIPP_USERNAME` | Your Kicktipp login username | `your-username` |
-| `KICKTIPP_PASSWORD` | Your Kicktipp login password | `your-password` |
+| `<PARTICIPANT>_KICKTIPP_LOGIN_COOKIE` | Persistent Kicktipp `login` cookie for that account | See the names below |
 | `FIREBASE_PROJECT_ID` | Your Firebase project ID | `kicktipp-ai-12345` |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase service account JSON (entire file content) | `{"type": "service_account", ...}` |
 | `OPENAI_API_KEY` | Your OpenAI API key | `sk-...` |
+
+### Provision Kicktipp cookies before merging
+
+Sign in normally as each Kicktipp participant and complete browser verification.
+Open that participant's prediction page to confirm their identity, then copy the
+value of the `login` cookie from the browser's storage for `www.kicktipp.de`.
+Store the value directly as the corresponding GitHub Actions secret. Use the
+value by itself and keep it out of chat, logs, and version control.
+
+The scheduled Bundesliga workflows use these eight secrets:
+
+- `PES_SQUAD_KICKTIPP_LOGIN_COOKIE`
+- `SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE`
+- `RELAXDAYS_TIPPT_KICKTIPP_LOGIN_COOKIE`
+- `EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_LOGIN_COOKIE`
+- `EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_LOGIN_COOKIE`
+- `EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_LOGIN_COOKIE`
+- `EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_LOGIN_COOKIE`
+- `EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE`
+
+Other retained community workflows use the exact secret named in their YAML
+file. If Kicktipp rejects a session, sign in again and replace the affected
+account's secret. Update the corresponding local profile if you use it, too.
 
 ### 2. Verify Workflow Files
 
@@ -66,9 +88,9 @@ graph TD
 
 #### 1. Workflow Fails - Authentication Error
 ```
-Error: Kicktipp authentication failed
+Kicktipp rejected the session or denied access.
 ```
-**Solution**: Verify `KICKTIPP_USERNAME` and `KICKTIPP_PASSWORD` secrets
+**Solution**: Confirm the affected participant can sign in and replace its cookie secret as needed.
 
 #### 2. Workflow Fails - Firebase Error
 ```
@@ -136,12 +158,12 @@ Access these in the Actions tab → Workflow run → Summary section.
 
 - All sensitive data is stored in GitHub Secrets (encrypted)
 - Secrets are only accessible to the workflow during execution
-- API keys and passwords are never exposed in logs
+- API keys and Kicktipp cookies are never exposed in logs
 - Firebase service account should have minimal required permissions
 
 ## ✅ Verification Checklist
 
-- [ ] All 5 repository secrets configured
+- [ ] Required shared secrets and each active participant's cookie configured
 - [ ] Workflow files committed to repository
 - [ ] Manual test run successful
 - [ ] Build workflow passes

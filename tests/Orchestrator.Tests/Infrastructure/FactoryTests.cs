@@ -19,8 +19,7 @@ namespace Orchestrator.Tests.Infrastructure;
 public class FactoryTests
 {
     private const string OpenAiApiKeyEnvVar = "OPENAI_API_KEY";
-    private const string KicktippUsernameEnvVar = "KICKTIPP_USERNAME";
-    private const string KicktippPasswordEnvVar = "KICKTIPP_PASSWORD";
+    private const string KicktippLoginCookieEnvVar = "KICKTIPP_LOGIN_COOKIE";
     private const string FirebaseProjectIdEnvVar = "FIREBASE_PROJECT_ID";
     private const string FirebaseServiceAccountJsonEnvVar = "FIREBASE_SERVICE_ACCOUNT_JSON";
 
@@ -30,8 +29,7 @@ public class FactoryTests
     public void SaveEnvironmentVariables()
     {
         RememberEnvironmentVariable(OpenAiApiKeyEnvVar);
-        RememberEnvironmentVariable(KicktippUsernameEnvVar);
-        RememberEnvironmentVariable(KicktippPasswordEnvVar);
+        RememberEnvironmentVariable(KicktippLoginCookieEnvVar);
         RememberEnvironmentVariable(FirebaseProjectIdEnvVar);
         RememberEnvironmentVariable(FirebaseServiceAccountJsonEnvVar);
     }
@@ -82,15 +80,13 @@ public class FactoryTests
         var memoryCache = new MemoryCache(new MemoryCacheOptions());
         var loggerFactory = CreateLoggerFactory();
 
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, null);
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, null);
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, null);
         var missingCredentialsFactory = new KicktippClientFactory(memoryCache, loggerFactory);
 
         await Assert.That(() => missingCredentialsFactory.CreateAuthenticatedHttpClient())
             .Throws<InvalidOperationException>();
 
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "user@example.com");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "secret");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "factory-cookie");
 
         var sut = new KicktippClientFactory(memoryCache, loggerFactory);
         using var httpClient = sut.CreateAuthenticatedHttpClient();
@@ -109,13 +105,11 @@ public class FactoryTests
         string selectedAction,
         string otherAction)
     {
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "user@example.com");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "secret");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "factory-cookie");
         using var server = WireMockServer.Start();
         var origin = new Uri(server.Urls[0] + "/");
         var blank = CreateChampionsLeagueHtml(placed: false, action: selectedAction);
         var placed = CreateChampionsLeagueHtml(placed: true, action: selectedAction);
-        StubFactoryAuthentication(server);
         var bonusGetCount = 0;
         server.Given(Request.Create().WithPath("/schadensfresse/tippabgabe").UsingGet())
             .RespondWith(Response.Create().WithCallback(_ =>
@@ -149,7 +143,11 @@ public class FactoryTests
         await Assert.That(server.LogEntries.Count(entry =>
             entry.RequestMessage.Method == "POST"
             && entry.RequestMessage.Path == otherAction)).IsEqualTo(0);
-        await Assert.That(actionPosts[0].RequestMessage.Headers!["Cookie"].Single()).Contains("factory-session=shared");
+        await Assert.That(actionPosts[0].RequestMessage.Headers!["Cookie"].Single()).Contains("login=factory-cookie");
+        var pageGets = server.LogEntries.Where(entry => entry.RequestMessage.Method == "GET"
+            && entry.RequestMessage.Path == "/schadensfresse/tippabgabe").ToArray();
+        await Assert.That(pageGets.All(entry => entry.RequestMessage.Headers!["Cookie"].Single()
+            .Contains("login=factory-cookie", StringComparison.Ordinal))).IsTrue();
         var formValues = ParseFormDataMultiValue(actionPosts[0].RequestMessage.Body);
         await Assert.That(SchadensfresseChampionsLeagueBonusSeed.Default.Questions
             .SelectMany(question => question.FormKeys).All(formValues.ContainsKey)).IsTrue();
@@ -164,7 +162,7 @@ public class FactoryTests
         }
         await Assert.That(server.LogEntries.Count(entry =>
             entry.RequestMessage.Method == "POST"
-            && entry.RequestMessage.Path == "/info/profil/loginaction")).IsEqualTo(1);
+            && entry.RequestMessage.Path == "/info/profil/loginaction")).IsEqualTo(0);
         await Assert.That(server.LogEntries.Count(entry =>
             entry.RequestMessage.Method == "GET"
             && entry.RequestMessage.Path == "/schadensfresse/tippabgabe")).IsEqualTo(3);
@@ -173,12 +171,10 @@ public class FactoryTests
     [Test]
     public async Task KicktippClientFactory_production_builder_does_not_redirect_or_reauthenticate_strict_post()
     {
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "user@example.com");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "secret");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "factory-cookie");
         using var server = WireMockServer.Start();
         var origin = new Uri(server.Urls[0] + "/");
         var blank = CreateChampionsLeagueHtml(placed: false, action: "/schadensfresse/tippabgabeForm");
-        StubFactoryAuthentication(server);
         server.Given(Request.Create().WithPath("/schadensfresse/tippabgabe").UsingGet())
             .RespondWith(Response.Create()
                 .WithStatusCode(200)
@@ -209,7 +205,7 @@ public class FactoryTests
             && entry.RequestMessage.Path == "/schadensfresse/tippabgabe")).IsEqualTo(0);
         await Assert.That(server.LogEntries.Count(entry =>
             entry.RequestMessage.Method == "POST"
-            && entry.RequestMessage.Path == "/info/profil/loginaction")).IsEqualTo(1);
+            && entry.RequestMessage.Path == "/info/profil/loginaction")).IsEqualTo(0);
     }
 
     [Test]
@@ -219,11 +215,9 @@ public class FactoryTests
         string initialAction,
         string currentAction)
     {
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "user@example.com");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "secret");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "factory-cookie");
         using var server = WireMockServer.Start();
         var origin = new Uri(server.Urls[0] + "/");
-        StubFactoryAuthentication(server);
         var bonusGetCount = 0;
         server.Given(Request.Create().WithPath("/schadensfresse/tippabgabe").UsingGet())
             .RespondWith(Response.Create().WithCallback(_ => HtmlResponseMessage(
@@ -332,25 +326,6 @@ public class FactoryTests
     private static ILoggerFactory CreateLoggerFactory()
     {
         return LoggerFactory.Create(builder => builder.SetMinimumLevel(LogLevel.Debug));
-    }
-
-    private static void StubFactoryAuthentication(WireMockServer server)
-    {
-        server.Given(Request.Create().WithPath("/info/profil/login").UsingGet())
-            .RespondWith(Response.Create()
-                .WithStatusCode(200)
-                .WithHeader("Content-Type", "text/html; charset=utf-8")
-                .WithBody("<html><body><form action=\"/info/profil/loginaction\"><input type=\"hidden\" name=\"_charset_\" value=\"UTF-8\"></form></body></html>"));
-        server.Given(Request.Create().WithPath("/info/profil/loginaction").UsingPost())
-            .RespondWith(Response.Create()
-                .WithStatusCode(302)
-                .WithHeader("Location", "/authenticated")
-                .WithHeader("Set-Cookie", "factory-session=shared; Path=/"));
-        server.Given(Request.Create().WithPath("/authenticated").UsingGet())
-            .RespondWith(Response.Create()
-                .WithStatusCode(200)
-                .WithHeader("Content-Type", "text/html; charset=utf-8")
-                .WithBody("<html><body>authenticated</body></html>"));
     }
 
     private static string CreateChampionsLeagueHtml(bool placed, string action)

@@ -42,8 +42,7 @@ Add the following to your `.env` file:
 
 ```env
 # Existing Kicktipp credentials
-KICKTIPP_USERNAME=your_username
-KICKTIPP_PASSWORD=your_password
+KICKTIPP_LOGIN_COOKIE='your-login-cookie-value'
 
 # NEW: OpenAI API Key
 OPENAI_API_KEY=your_openai_api_key_here

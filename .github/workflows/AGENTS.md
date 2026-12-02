@@ -42,11 +42,9 @@ last-known-good head. Do not loosen the pins, reorder profile before overlay,
 or turn this initial gate into recurring DuckDB refresh automation.
 
 Participant-specific Actions workflows map their exact posting-participant
-secret pair directly. Local commands use `--kicktipp-credential-profile` to
+login cookie secret directly. Local commands use `--kicktipp-credential-profile` to
 select the equivalent sibling file. Neither path selects credentials from a
-copied `community_context`. The exact canonical Actions pairs are
-Owner-confirmed provisioned, which is not runtime authentication/readiness or
-POST evidence.
+copied `community_context`. Cookie secrets must be provisioned before merging a migration that depends on them.
 
 As of 2026-06-06, most season-specific community entrypoint workflows in this
 directory are deactivated because the most recent active competition,

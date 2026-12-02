@@ -38,23 +38,11 @@ Delete these repository variables from GitHub Settings → Actions → Variables
 
 ### 3. Update Secrets
 
-#### Rename Existing Secrets
-If you had generic Kicktipp credentials, rename them to be community-specific:
-
-**Before:**
-- `KICKTIPP_USERNAME`
-- `KICKTIPP_PASSWORD`
-
-**After (example for test-community community):**
-- `TEST_COMMUNITY_KICKTIPP_USERNAME`
-- `TEST_COMMUNITY_KICKTIPP_PASSWORD`
-
-#### Add New Community Secrets
-For each additional community, add:
-- `{COMMUNITY}_KICKTIPP_USERNAME`
-- `{COMMUNITY}_KICKTIPP_PASSWORD`
-
-Where `{COMMUNITY}` is the uppercase community name with dashes replaced by underscores.
+For each participant, complete a manual Kicktipp sign-in and add the value of
+the `login` cookie as `<PARTICIPANT>_KICKTIPP_LOGIN_COOKIE`. Use the exact
+secret name referenced by the workflow. See the
+[Actions setup guide](../SETUP.md#provision-kicktipp-cookies-before-merging)
+for the scheduled Bundesliga accounts.
 
 #### Keep Global Secrets
 These secrets remain the same:
@@ -89,8 +77,8 @@ with:
 **Pattern:** `{COMMUNITY_UPPER}_KICKTIPP_{CREDENTIAL}`
 
 **Examples:**
-- Community `my-test-community` → `MY_TEST_COMMUNITY_KICKTIPP_USERNAME`
-- Community `prod-football-league` → `PROD_FOOTBALL_LEAGUE_KICKTIPP_USERNAME`
+- Community `my-test-community` → `MY_TEST_COMMUNITY_KICKTIPP_LOGIN_COOKIE`
+- Community `prod-football-league` → `PROD_FOOTBALL_LEAGUE_KICKTIPP_LOGIN_COOKIE`
 
 ### Schedule Configuration
 
@@ -139,8 +127,7 @@ You had one workflow running for "my-test-community" community in staging mode.
          trigger_type: ${{ github.event_name == 'schedule' && 'scheduled' || 'manual' }}
          force_prediction: ${{ github.event.inputs.force_prediction == 'true' }}
        secrets:
-         kicktipp_username: ${{ secrets.MY_TEST_COMMUNITY_KICKTIPP_USERNAME }}
-         kicktipp_password: ${{ secrets.MY_TEST_COMMUNITY_KICKTIPP_PASSWORD }}
+         kicktipp_login_cookie: ${{ secrets.MY_TEST_COMMUNITY_KICKTIPP_LOGIN_COOKIE }}
          # ... other secrets
    ```
 
@@ -148,8 +135,7 @@ You had one workflow running for "my-test-community" community in staging mode.
    Similar structure but calls `base-bonus-predictions.yml`
 
 3. **Configure secrets:**
-   - `MY_TEST_COMMUNITY_KICKTIPP_USERNAME`
-   - `MY_TEST_COMMUNITY_KICKTIPP_PASSWORD`
+   - `MY_TEST_COMMUNITY_KICKTIPP_LOGIN_COOKIE`
 
 ## Verification
 

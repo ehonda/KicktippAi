@@ -2,7 +2,6 @@ using KicktippIntegration.Authentication;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TUnit.Core;
 
@@ -24,16 +23,6 @@ public class ServiceCollectionExtensionsTests
         return services;
     }
 
-    /// <summary>
-    /// Creates a KicktippAuthenticationHandler with default dependencies for testing.
-    /// </summary>
-    private static KicktippAuthenticationHandler CreateAuthenticationHandler()
-    {
-        var options = Options.Create(new KicktippOptions());
-        var logger = new LoggerFactory().CreateLogger<KicktippAuthenticationHandler>();
-        return new KicktippAuthenticationHandler(options, logger);
-    }
-
     [Test]
     public async Task AddKicktippClient_registers_IKicktippClient()
     {
@@ -50,7 +39,7 @@ public class ServiceCollectionExtensionsTests
     }
 
     [Test]
-    public async Task AddKicktippClient_registers_KicktippAuthenticationHandler_as_singleton()
+    public async Task AddKicktippClient_registers_KicktippAuthenticationHandler_as_transient()
     {
         // Arrange
         var services = CreateServices();
@@ -62,7 +51,7 @@ public class ServiceCollectionExtensionsTests
         var descriptor = services.FirstOrDefault(d => d.ServiceType == typeof(KicktippAuthenticationHandler));
 
         await Assert.That(descriptor).IsNotNull()
-            .And.Member(d => d!.Lifetime, lifetime => lifetime.IsEqualTo(ServiceLifetime.Singleton));
+            .And.Member(d => d!.Lifetime, lifetime => lifetime.IsEqualTo(ServiceLifetime.Transient));
     }
 
     [Test]
@@ -98,13 +87,13 @@ public class ServiceCollectionExtensionsTests
     {
         // Arrange
         var services = CreateServices();
-        var existingHandler = CreateAuthenticationHandler();
+        var existingHandler = new KicktippAuthenticationHandler();
         services.AddSingleton(existingHandler);
 
         // Act
         services.AddKicktippClient();
 
-        // Assert - The original handler should be preserved (TryAddSingleton behavior)
+        // Assert - The original handler should be preserved (TryAddTransient behavior)
         var provider = services.BuildServiceProvider();
         var resolvedHandler = provider.GetRequiredService<KicktippAuthenticationHandler>();
 
