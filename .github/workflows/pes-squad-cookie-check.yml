@@ -21,6 +21,7 @@ jobs:
               throw 'Set the PES_SQUAD_KICKTIPP_LOGIN_COOKIE Actions secret before running this check.'
           }
 
+          Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
           $page = [uri]'https://www.kicktipp.de/pes-squad/tippabgabe'
           $session = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
           try {
