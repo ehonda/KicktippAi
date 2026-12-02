@@ -623,13 +623,27 @@ public class GitHubArtifactW2RPTests
     {
         const int outputCap = 1024 * 1024;
         using var fixture = new W2RProcessFixture { RequireDescendantWitness = true };
+        var descriptor = pipe == "stdout" ? 1 : 2;
         var childSource = $$"""
             const fs = require('node:fs');
+            const payload = Buffer.alloc({{2 * outputCap + 1}}, 120);
+            let offset = 0;
+            function writeFlood() {
+              while (offset < payload.length) {
+                try {
+                  offset += fs.writeSync({{descriptor}}, payload, offset, Math.min(4096, payload.length - offset));
+                } catch (error) {
+                  if (error.code !== 'EAGAIN' && error.code !== 'EWOULDBLOCK') throw error;
+                  setTimeout(writeFlood, 1);
+                  return;
+                }
+              }
+            }
             const timer = setInterval(() => {
               if (!fs.existsSync({{JsonSerializer.Serialize(fixture.Sentinel)}})) return;
               clearInterval(timer);
-              process[{{JsonSerializer.Serialize(pipe)}}].write(Buffer.alloc({{2 * outputCap + 1}}, 120));
               setInterval(() => {}, 1000);
+              writeFlood();
             }, 10);
             """;
         await fixture.WriteHelper($$"""
