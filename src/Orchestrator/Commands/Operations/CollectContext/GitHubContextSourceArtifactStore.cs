@@ -859,6 +859,13 @@ internal sealed class NodeGitHubArtifactTool : IGitHubArtifactTool
                     try { _observeOutputTask?.Invoke(item.Item1, item.Item2.Completion); } catch { failure |= ArtifactBridgeFailure.Io; }
                 while (true)
                 {
+                    // Capture pending work before observing results. A task that
+                    // completes during observation must still wake WhenAny.
+                    var pending = new List<Task> { canceled.Task };
+                    if (!scope.DirectExit.IsCompleted) pending.Add(scope.DirectExit);
+                    if (!stdout.Completion.IsCompleted) pending.Add(stdout.Completion);
+                    if (!stderr.Completion.IsCompleted) pending.Add(stderr.Completion);
+
                     Collect(stdout); Collect(stderr);
                     if (scope.DirectExit.IsFaulted || scope.DirectExit.IsCanceled) { _ = scope.DirectExit.Exception; failure |= ArtifactBridgeFailure.Io; }
                     else if (scope.DirectExit.IsCompletedSuccessfully && scope.DirectExit.Result != 0) failure |= ArtifactBridgeFailure.Helper;
@@ -868,10 +875,6 @@ internal sealed class NodeGitHubArtifactTool : IGitHubArtifactTool
                         if (stdout.Completion.Result != ArtifactDrainResult.Eof || stderr.Completion.Result != ArtifactDrainResult.Eof) failure |= ArtifactBridgeFailure.Io;
                         break;
                     }
-                    var pending = new List<Task> { canceled.Task };
-                    if (!scope.DirectExit.IsCompleted) pending.Add(scope.DirectExit);
-                    if (!stdout.Completion.IsCompleted) pending.Add(stdout.Completion);
-                    if (!stderr.Completion.IsCompleted) pending.Add(stderr.Completion);
                     await Task.WhenAny(pending);
                 }
             }
