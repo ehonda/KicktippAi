@@ -77,7 +77,7 @@ public sealed class KicktippClientFactory : IKicktippClientFactory
         {
             CookieContainer = cookies,
             UseCookies = true,
-            AllowAutoRedirect = true
+            AllowAutoRedirect = false
         };
         var authHandler = new KicktippAuthenticationHandler
         {

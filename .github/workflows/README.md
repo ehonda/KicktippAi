@@ -94,7 +94,7 @@ Each community gets its own set of workflows that call the base workflows with s
 
 All three files expose `workflow_dispatch` only and have no schedule or
 `workflow_call`. The prediction workflows use the reserved Luna arena Kicktipp
-credential pair; context and predictions use the shared Firebase configuration,
+login cookie; context and predictions use the shared Firebase configuration,
 predictions additionally use OpenAI and Langfuse secrets, and the reusable
 workflow reads `LANGFUSE_PUBLIC_KEY` from the repository variable. P0-21 must
 record a successful context dispatch before either prediction dispatch. Arena
@@ -306,7 +306,7 @@ The arena validation workflow reserves
 `EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE`. The exact production,
 copy, and challenger names are listed in Required Secrets below and asserted by
 the workflow contract. Do not create placeholder secrets or reuse one arena
-participant's pair for another.
+participant's cookie for another.
 
 Shared prediction workflows use `FIREBASE_PROJECT_ID`,
 `FIREBASE_SERVICE_ACCOUNT_JSON`, `OPENAI_API_KEY`, and
@@ -393,17 +393,16 @@ Examples:
 ### Bundesliga 2026/27 Model-Specific Prediction Secrets
 
 - `EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE`: Kicktipp login cookie value for the authorized self-contained Luna/none arena validation participant
-- `PES_SQUAD_KICKTIPP_LOGIN_COOKIE`: reference production community names; use remains gated by P0-21
-- `SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE`: independent production community names; use remains gated by P0-21
+- `PES_SQUAD_KICKTIPP_LOGIN_COOKIE`: reference production participant
+- `SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE`: Schadensfresse production participant
 - `RELAXDAYS_TIPPT_KICKTIPP_LOGIN_COOKIE`: secondary production copy target
 - `EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_LOGIN_COOKIE`: arena production copy participant
 - `EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_LOGIN_COOKIE`: self-contained challenger
 - `EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_LOGIN_COOKIE`: self-contained challenger
 - `EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_LOGIN_COOKIE`: self-contained challenger
 
-The Owner confirmed all eight exact pairs above provisioned on 2026-08-27.
-This is not API enumeration, authentication, POST permission, or dispatch
-evidence; P0-21 retains runtime use.
+Provision all eight cookie secrets before merging the authentication migration.
+Follow the [Actions setup guide](../SETUP.md#provision-kicktipp-cookies-before-merging).
 
 ### WM26 Model-Specific Prediction Secrets
 
@@ -433,7 +432,6 @@ To add support for a new community:
 
 2. **Configure secrets in GitHub**:
    - Add `{COMMUNITY}_KICKTIPP_LOGIN_COOKIE` secret
-   - Add `{COMMUNITY}_KICKTIPP_PASSWORD` secret
 
 3. **Customize configuration**:
    - Pin the exact posting community, context community, and competition

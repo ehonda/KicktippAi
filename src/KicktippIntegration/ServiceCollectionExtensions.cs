@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
             })
             .ConfigurePrimaryHttpMessageHandler(provider => new HttpClientHandler
             {
+                AllowAutoRedirect = false,
                 CookieContainer = KicktippAuthenticationHandler.CreateCookieContainer(
                     origin, provider.GetRequiredService<IOptions<KicktippOptions>>().Value.LoginCookie)
             })
