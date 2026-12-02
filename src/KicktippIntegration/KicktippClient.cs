@@ -9,6 +9,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using NodaTime;
 using NodaTime.Extensions;
+using KicktippIntegration.Authentication;
 using KicktippIntegration.Transport;
 
 namespace KicktippIntegration;
@@ -583,7 +584,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogInformation("Successfully parsed {MatchCount} open matches", matches.Count);
             return matches;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetOpenPredictionsAsync");
             return new List<Match>();
@@ -770,7 +771,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                 return false;
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception during bet placement");
             return false;
@@ -972,7 +973,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogInformation("✓ Successfully submitted {BetsPlaced} bets!", betsPlaced);
             return true;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception during bet placement");
             return false;
@@ -1110,7 +1111,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             
             return standings;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetStandingsAsync");
             return new List<TeamStanding>();
@@ -1257,7 +1258,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                         break;
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not KicktippAuthenticationException)
                 {
                     _logger.LogError(ex, "Error processing spielinfo page: {Url}", currentUrl);
                     break;
@@ -1279,7 +1280,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             
             return matches;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetMatchesWithHistoryAsync");
             return new List<MatchWithHistory>();
@@ -1487,7 +1488,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                         break;
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not KicktippAuthenticationException)
                 {
                     _logger.LogError(ex, "Error processing spielinfo page for home/away history: {CurrentUrl}", currentUrl);
                     break;
@@ -1497,7 +1498,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogWarning("Could not find match {HomeTeam} vs {AwayTeam} in spielinfo pages", homeTeam, awayTeam);
             return (new List<MatchResult>(), new List<MatchResult>());
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetHomeAwayHistoryAsync for {HomeTeam} vs {AwayTeam}", homeTeam, awayTeam);
             return (new List<MatchResult>(), new List<MatchResult>());
@@ -1588,7 +1589,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                         break;
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not KicktippAuthenticationException)
                 {
                     _logger.LogError(ex, "Error processing spielinfo page for head-to-head history: {CurrentUrl}", currentUrl);
                     break;
@@ -1598,7 +1599,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogWarning("Could not find match {HomeTeam} vs {AwayTeam} in spielinfo pages", homeTeam, awayTeam);
             return new List<MatchResult>();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetHeadToHeadHistoryAsync for {HomeTeam} vs {AwayTeam}", homeTeam, awayTeam);
             return new List<MatchResult>();
@@ -1713,7 +1714,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                         break;
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (ex is not KicktippAuthenticationException)
                 {
                     _logger.LogWarning(ex, "Error processing spielinfo page: {Url}", currentUrl);
                     break;
@@ -1723,7 +1724,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogWarning("Could not find match {HomeTeam} vs {AwayTeam} in spielinfo pages", homeTeam, awayTeam);
             return new List<HeadToHeadResult>();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetHeadToHeadDetailedHistoryAsync for {HomeTeam} vs {AwayTeam}", homeTeam, awayTeam);
             return new List<HeadToHeadResult>();
@@ -2293,7 +2294,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             var responseUrl = response.RequestMessage?.RequestUri?.ToString();
             return await _browsingContext.OpenAsync(req => req.Content(content).Address(responseUrl));
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Error fetching tippuebersicht page for {Community} matchday {Matchday}", community, matchday);
             return null;
@@ -2748,7 +2749,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                 placedPredictions.Count, placedPredictions.Values.Count(p => p != null));
             return placedPredictions;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetPlacedPredictionsAsync");
             return new Dictionary<Match, BetPrediction?>();
@@ -3264,7 +3265,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogInformation("Successfully parsed {QuestionCount} bonus questions", bonusQuestions.Count);
             return bonusQuestions;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetOpenBonusQuestionsAsync");
             return new List<BonusQuestion>();
@@ -3350,7 +3351,7 @@ public class KicktippClient : IKicktippClient, IDisposable
             _logger.LogInformation("Successfully retrieved placed predictions for {QuestionCount} bonus questions", placedPredictions.Count);
             return placedPredictions;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception in GetPlacedBonusPredictionsAsync");
             return new Dictionary<string, BonusPrediction?>();
@@ -3539,7 +3540,7 @@ public class KicktippClient : IKicktippClient, IDisposable
                 return false;
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception during bonus prediction placement");
             return false;

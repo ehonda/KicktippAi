@@ -33,8 +33,7 @@ jobs:
       force_prediction: false
       max_repredictions: 0
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_O3_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_O3_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_O3_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}

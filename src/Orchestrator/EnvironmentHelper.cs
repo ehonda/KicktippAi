@@ -7,8 +7,7 @@ namespace Orchestrator;
 
 public static class EnvironmentHelper
 {
-    private const string KicktippUsernameEnvVar = "KICKTIPP_USERNAME";
-    private const string KicktippPasswordEnvVar = "KICKTIPP_PASSWORD";
+    private const string KicktippLoginCookieEnvVar = "KICKTIPP_LOGIN_COOKIE";
 
     public static void LoadEnvironmentVariables(ILogger logger)
     {
@@ -67,12 +66,8 @@ public static class EnvironmentHelper
 
         var variables = ReadCommunityCredentialFile(envPath);
 
-        var username = GetRequiredCredential(variables, KicktippUsernameEnvVar, envPath);
-        var password = GetRequiredCredential(variables, KicktippPasswordEnvVar, envPath);
-
-        // Change the credential pair only after both sibling-file values have passed validation.
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, username);
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, password);
+        var loginCookie = GetRequiredCredential(variables, KicktippLoginCookieEnvVar, envPath);
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, loginCookie);
 
         logger.LogInformation("Loaded community-specific Kicktipp credentials from: {EnvPath}", envPath);
     }
@@ -247,8 +242,7 @@ public static class EnvironmentHelper
             }
 
             var key = assignment[..separatorIndex].Trim();
-            if (!string.Equals(key, KicktippUsernameEnvVar, StringComparison.Ordinal)
-                && !string.Equals(key, KicktippPasswordEnvVar, StringComparison.Ordinal))
+            if (!string.Equals(key, KicktippLoginCookieEnvVar, StringComparison.Ordinal))
             {
                 continue;
             }

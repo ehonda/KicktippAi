@@ -128,7 +128,7 @@ function Assert-ManualDispatchAndExactProductionSchedule {
         "        description: 'Club Elo validation or continuation probe without prediction jobs'",
         '        type: choice',
         "        default: 'off'",
-        '        options: [off, development, production, continuation]',
+        "        options: ['off', development, production, continuation]",
         '  schedule:',
         '    - cron: "7 2,9 * * *"'
     )
@@ -272,20 +272,17 @@ function Assert-ProductionContextEntrypoints {
         @{
             FileName = 'pes-squad-context-collection.yml'
             CommunityContext = 'pes-squad'
-            KicktippUsername = 'PES_SQUAD_KICKTIPP_USERNAME'
-            KicktippPassword = 'PES_SQUAD_KICKTIPP_PASSWORD'
+            KicktippLoginCookie = 'PES_SQUAD_KICKTIPP_LOGIN_COOKIE'
         },
         @{
             FileName = 'schadensfresse-context-collection.yml'
             CommunityContext = 'schadensfresse'
-            KicktippUsername = 'SCHADENSFRESSE_KICKTIPP_USERNAME'
-            KicktippPassword = 'SCHADENSFRESSE_KICKTIPP_PASSWORD'
+            KicktippLoginCookie = 'SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE'
         },
         @{
             FileName = 'relaxdays-tippt-context-collection.yml'
             CommunityContext = 'relaxdays-tippt'
-            KicktippUsername = 'RELAXDAYS_TIPPT_KICKTIPP_USERNAME'
-            KicktippPassword = 'RELAXDAYS_TIPPT_KICKTIPP_PASSWORD'
+            KicktippLoginCookie = 'RELAXDAYS_TIPPT_KICKTIPP_LOGIN_COOKIE'
         }
     )) {
         Assert-CommunityRulesSource $WorkflowDirectory $caller.CommunityContext $caller.FileName
@@ -318,14 +315,12 @@ function Assert-ProductionContextEntrypoints {
             'publish_launch_roster_overlay=true'
         ) $caller.FileName
         Assert-ExactReusableMappingBlock $content 'secrets' @(
-            ('kicktipp_username=${{ secrets.' + $caller.KicktippUsername + ' }}'),
-            ('kicktipp_password=${{ secrets.' + $caller.KicktippPassword + ' }}'),
+            ('kicktipp_login_cookie=${{ secrets.' + $caller.KicktippLoginCookie + ' }}'),
             'firebase_project_id=${{ secrets.FIREBASE_PROJECT_ID }}',
             'firebase_service_account_json=${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}'
         ) $caller.FileName
         Assert-ExactSecretMappings $content @(
-            "kicktipp_username=$($caller.KicktippUsername)",
-            "kicktipp_password=$($caller.KicktippPassword)",
+            "kicktipp_login_cookie=$($caller.KicktippLoginCookie)",
             'firebase_project_id=FIREBASE_PROJECT_ID',
             'firebase_service_account_json=FIREBASE_SERVICE_ACCOUNT_JSON'
         ) $caller.FileName
@@ -405,16 +400,14 @@ function Assert-ArenaLunaTriad {
         @{ FileName = $matchFileName; Content = $match; Prediction = $true },
         @{ FileName = $bonusFileName; Content = $bonus; Prediction = $true }
     )) {
-        Assert-SecretMapping $workflow.Content 'kicktipp_username' 'EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME' $workflow.FileName
-        Assert-SecretMapping $workflow.Content 'kicktipp_password' 'EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD' $workflow.FileName
+        Assert-SecretMapping $workflow.Content 'kicktipp_login_cookie' 'EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE' $workflow.FileName
         Assert-SecretMapping $workflow.Content 'firebase_project_id' 'FIREBASE_PROJECT_ID' $workflow.FileName
         Assert-SecretMapping $workflow.Content 'firebase_service_account_json' 'FIREBASE_SERVICE_ACCOUNT_JSON' $workflow.FileName
         if ($workflow.Prediction) {
             Assert-SecretMapping $workflow.Content 'openai_api_key' 'OPENAI_API_KEY' $workflow.FileName
             Assert-SecretMapping $workflow.Content 'langfuse_secret_key' 'LANGFUSE_SECRET_KEY' $workflow.FileName
             Assert-ExactSecretMappings $workflow.Content @(
-                'kicktipp_username=EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME',
-                'kicktipp_password=EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD',
+                'kicktipp_login_cookie=EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE',
                 'firebase_project_id=FIREBASE_PROJECT_ID',
                 'firebase_service_account_json=FIREBASE_SERVICE_ACCOUNT_JSON',
                 'openai_api_key=OPENAI_API_KEY',
@@ -423,8 +416,7 @@ function Assert-ArenaLunaTriad {
         }
         else {
             Assert-ExactSecretMappings $workflow.Content @(
-                'kicktipp_username=EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME',
-                'kicktipp_password=EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD',
+                'kicktipp_login_cookie=EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE',
                 'firebase_project_id=FIREBASE_PROJECT_ID',
                 'firebase_service_account_json=FIREBASE_SERVICE_ACCOUNT_JSON'
             ) $workflow.FileName
@@ -477,8 +469,7 @@ function Assert-ArenaParticipantContextEntrypoints {
         }
 
         Assert-ExactSecretMappings $content @(
-            "kicktipp_username=$($caller.SecretStem)_KICKTIPP_USERNAME",
-            "kicktipp_password=$($caller.SecretStem)_KICKTIPP_PASSWORD",
+            "kicktipp_login_cookie=$($caller.SecretStem)_KICKTIPP_LOGIN_COOKIE",
             'firebase_project_id=FIREBASE_PROJECT_ID',
             'firebase_service_account_json=FIREBASE_SERVICE_ACCOUNT_JSON'
         ) $caller.FileName
@@ -762,8 +753,7 @@ function Assert-ProductionLiveMatchdayWorkflow {
                 'context_source_consumers="pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"'
             ) "$FileName/$($job.Id)"
             Assert-ExactReusableMappingBlock $block 'secrets' @(
-                ('kicktipp_username=${{ secrets.' + $job.SecretStem + '_KICKTIPP_USERNAME }}'),
-                ('kicktipp_password=${{ secrets.' + $job.SecretStem + '_KICKTIPP_PASSWORD }}'),
+                ('kicktipp_login_cookie=${{ secrets.' + $job.SecretStem + '_KICKTIPP_LOGIN_COOKIE }}'),
                 'firebase_project_id=${{ secrets.FIREBASE_PROJECT_ID }}',
                 'firebase_service_account_json=${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}'
             ) "$FileName/$($job.Id)"
@@ -786,8 +776,7 @@ function Assert-ProductionLiveMatchdayWorkflow {
                 'max_repredictions=2'
             ) "$FileName/$($job.Id)"
             Assert-ExactReusableMappingBlock $block 'secrets' @(
-                ('kicktipp_username=${{ secrets.' + $job.SecretStem + '_KICKTIPP_USERNAME }}'),
-                ('kicktipp_password=${{ secrets.' + $job.SecretStem + '_KICKTIPP_PASSWORD }}'),
+                ('kicktipp_login_cookie=${{ secrets.' + $job.SecretStem + '_KICKTIPP_LOGIN_COOKIE }}'),
                 'firebase_project_id=${{ secrets.FIREBASE_PROJECT_ID }}',
                 'firebase_service_account_json=${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}',
                 'openai_api_key=${{ secrets.OPENAI_API_KEY }}',
@@ -818,8 +807,7 @@ function Assert-ProductionLiveMatchdayWorkflow {
         'context_source_consumers="pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"'
     ) "$FileName/club-elo-continuation"
     Assert-ExactReusableMappingBlock $continuation 'secrets' @(
-        'kicktipp_username=${{ secrets.PES_SQUAD_KICKTIPP_USERNAME }}',
-        'kicktipp_password=${{ secrets.PES_SQUAD_KICKTIPP_PASSWORD }}',
+        'kicktipp_login_cookie=${{ secrets.PES_SQUAD_KICKTIPP_LOGIN_COOKIE }}',
         'firebase_project_id=${{ secrets.FIREBASE_PROJECT_ID }}',
         'firebase_service_account_json=${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}'
     ) "$FileName/club-elo-continuation"
@@ -1212,8 +1200,7 @@ foreach ($caller in $callerFiles) {
         }
 
         Assert-ExactSecretMappings $content @(
-            "kicktipp_username=$($expectedCaller.SecretStem)_KICKTIPP_USERNAME",
-            "kicktipp_password=$($expectedCaller.SecretStem)_KICKTIPP_PASSWORD",
+            "kicktipp_login_cookie=$($expectedCaller.SecretStem)_KICKTIPP_LOGIN_COOKIE",
             'firebase_project_id=FIREBASE_PROJECT_ID',
             'firebase_service_account_json=FIREBASE_SERVICE_ACCOUNT_JSON',
             'openai_api_key=OPENAI_API_KEY',

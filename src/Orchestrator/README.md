@@ -64,8 +64,7 @@ The Orchestrator requires the following environment variables to be set:
 ### Required
 
 - `OPENAI_API_KEY`: Your OpenAI API key
-- `KICKTIPP_USERNAME`: Your Kicktipp username  
-- `KICKTIPP_PASSWORD`: Your Kicktipp password
+- `KICKTIPP_LOGIN_COOKIE` holds the value of the persistent `login` cookie for the intended Kicktipp account.
 
 ### Optional (Firebase Database)
 
@@ -76,6 +75,10 @@ The Orchestrator requires the following environment variables to be set:
 
 ### Loading Credentials
 
+Sign in to Kicktipp in your browser and copy the value of its `login` cookie.
+Store it in the appropriate secrets file. Renew it when Kicktipp rejects the
+session. See the [Actions setup guide](../../.github/SETUP.md#provision-kicktipp-cookies-before-merging) for participant-specific CI secrets.
+
 At startup, the application loads the base `.env` file at
 `../KicktippAi.Secrets/src/Orchestrator/.env` when it exists, then loads
 Firebase credentials from the existing process environment or
@@ -83,8 +86,8 @@ Firebase credentials from the existing process environment or
 
 Ordinary `matchday`, `bonus`, `verify`, and `verify-bonus` commands then look
 for `../KicktippAi.Secrets/src/Orchestrator/.env.<posting-community>`. When the
-sibling file exists, its `KICKTIPP_USERNAME` and `KICKTIPP_PASSWORD` replace
-the base values before the Kicktipp client is created. When it is absent, the
+sibling file exists, its `KICKTIPP_LOGIN_COOKIE` replaces
+the base value before the Kicktipp client is created. When it is absent, the
 already loaded environment remains unchanged. The posting `community` selects
 credentials; `community-context` never does. This distinction is required for
 an arena command that posts to `ehonda-ai-arena` while reusing `pes-squad`
@@ -118,8 +121,7 @@ for another arena participant. See the
 
 ```env
 OPENAI_API_KEY=sk-your-openai-api-key
-KICKTIPP_USERNAME=your-username
-KICKTIPP_PASSWORD=your-password
+KICKTIPP_LOGIN_COOKIE='your-login-cookie-value'
 FIREBASE_PROJECT_ID=your-firebase-project-id
 ```
 

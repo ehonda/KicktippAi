@@ -11,8 +11,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
 {
     private const string FirebaseProjectIdEnvVar = "FIREBASE_PROJECT_ID";
     private const string FirebaseServiceAccountJsonEnvVar = "FIREBASE_SERVICE_ACCOUNT_JSON";
-    private const string KicktippPasswordEnvVar = "KICKTIPP_PASSWORD";
-    private const string KicktippUsernameEnvVar = "KICKTIPP_USERNAME";
+    private const string KicktippLoginCookieEnvVar = "KICKTIPP_LOGIN_COOKIE";
     private const string SiblingOnlyEnvVar = "KICKTIPP_AI_SIBLING_ONLY";
     private const string DotNetEnvProbeVar = "KICKTIPP_AI_DOTENV_PROBE";
     private const string TestEnvVar = "KICKTIPP_AI_TEST_ENV";
@@ -30,8 +29,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
 
         RememberEnvironmentVariable(FirebaseProjectIdEnvVar);
         RememberEnvironmentVariable(FirebaseServiceAccountJsonEnvVar);
-        RememberEnvironmentVariable(KicktippPasswordEnvVar);
-        RememberEnvironmentVariable(KicktippUsernameEnvVar);
+        RememberEnvironmentVariable(KicktippLoginCookieEnvVar);
         RememberEnvironmentVariable(SiblingOnlyEnvVar);
         RememberEnvironmentVariable(DotNetEnvProbeVar);
         RememberEnvironmentVariable(TestEnvVar);
@@ -168,20 +166,18 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
         Directory.CreateDirectory(orchestratorSecretsDirectory);
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.pes-squad"),
-            "KICKTIPP_USERNAME=pes-user\nKICKTIPP_PASSWORD=pes-pass");
+            "KICKTIPP_LOGIN_COOKIE=pes-cookie");
 
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "base-user");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "base-pass");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "base-cookie");
 
         var logger = new FakeLogger<PathUtilityAndEnvironmentHelperTests>();
 
         EnvironmentHelper.LoadCommunityKicktippCredentials(logger, "pes-squad");
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("pes-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("pes-pass");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("pes-cookie");
         await Assert.That(logger.Collector.GetSnapshot().Any(record => record.Message.Contains("Loaded community-specific Kicktipp credentials from:"))).IsTrue();
         await Assert.That(logger.Collector.GetSnapshot().Any(record =>
-            record.Message.Contains("pes-user") || record.Message.Contains("pes-pass"))).IsFalse();
+            record.Message.Contains("pes-cookie"))).IsFalse();
     }
 
     [Test]
@@ -192,18 +188,17 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
         Directory.CreateDirectory(orchestratorSecretsDirectory);
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.ehonda-ai-arena"),
-            "KICKTIPP_USERNAME=luna-user\nKICKTIPP_PASSWORD=luna-pass");
+            "KICKTIPP_LOGIN_COOKIE=luna-cookie");
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.ehonda-ai-arena.gpt-5-6-sol-xhigh"),
-            "KICKTIPP_USERNAME=sol-user\nKICKTIPP_PASSWORD=sol-pass");
+            "KICKTIPP_LOGIN_COOKIE=sol-cookie");
 
         EnvironmentHelper.LoadCommunityKicktippCredentials(
             new FakeLogger<PathUtilityAndEnvironmentHelperTests>(),
             "ehonda-ai-arena",
             "gpt-5-6-sol-xhigh");
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("sol-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("sol-pass");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("sol-cookie");
     }
 
     [Test]
@@ -215,8 +210,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
     public async Task Invalid_participant_profile_is_rejected_before_path_resolution_or_state_change(string profile)
     {
         Directory.SetCurrentDirectory(TestDirectory);
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "base-user");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "base-pass");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "base-cookie");
 
         await Assert.That(() => EnvironmentHelper.LoadCommunityKicktippCredentials(
                 new FakeLogger<PathUtilityAndEnvironmentHelperTests>(),
@@ -224,35 +218,31 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
                 profile))
             .Throws<ArgumentException>();
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("base-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("base-pass");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("base-cookie");
     }
 
     [Test]
     public async Task Missing_community_file_preserves_base_credentials()
     {
         CreateSolutionAndSecretsDirectories();
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "base-user");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "base-pass");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "base-cookie");
 
         var logger = new FakeLogger<PathUtilityAndEnvironmentHelperTests>();
 
         EnvironmentHelper.LoadCommunityKicktippCredentials(logger, "missing-community");
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("base-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("base-pass");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("base-cookie");
     }
 
     [Test]
-    public async Task Community_file_overrides_only_kicktipp_credential_pair()
+    public async Task Community_file_overrides_only_the_kicktipp_cookie()
     {
         var (_, secretsRoot) = CreateSolutionAndSecretsDirectories();
         var orchestratorSecretsDirectory = Path.Combine(secretsRoot, "src", "Orchestrator");
         Directory.CreateDirectory(orchestratorSecretsDirectory);
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.test-community"),
-            "KICKTIPP_USERNAME=community-user\n" +
-            "KICKTIPP_PASSWORD=community-pass\n" +
+            "KICKTIPP_LOGIN_COOKIE=community-cookie\n" +
             "KICKTIPP_AI_TEST_ENV=must-not-load\n" +
             $"{SiblingOnlyEnvVar}=must-not-leak");
         Environment.SetEnvironmentVariable(TestEnvVar, "base-value");
@@ -275,9 +265,9 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
     }
 
     [Test]
-    [Arguments("KICKTIPP_USERNAME=community-user")]
-    [Arguments("KICKTIPP_PASSWORD=community-pass")]
-    public async Task Incomplete_community_credential_pair_preserves_both_base_values(string siblingContents)
+    [Arguments("UNRELATED=community-value")]
+    [Arguments("KICKTIPP_LOGIN_COOKIE=")]
+    public async Task Missing_or_empty_community_cookie_preserves_base_cookie(string siblingContents)
     {
         var (_, secretsRoot) = CreateSolutionAndSecretsDirectories();
         var orchestratorSecretsDirectory = Path.Combine(secretsRoot, "src", "Orchestrator");
@@ -285,20 +275,17 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.test-community"),
             $"{siblingContents}\n{SiblingOnlyEnvVar}=must-not-leak");
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "base-user");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "base-pass");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "base-cookie");
 
         await Assert.That(() => EnvironmentHelper.LoadCommunityKicktippCredentials(
                 new FakeLogger<PathUtilityAndEnvironmentHelperTests>(),
                 "test-community"))
             .Throws<InvalidOperationException>();
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("base-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("base-pass");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("base-cookie");
         await Assert.That(Environment.GetEnvironmentVariable(SiblingOnlyEnvVar)).IsNull();
         await Assert.That(Env.FakeEnvVars.ContainsKey(SiblingOnlyEnvVar)).IsFalse();
-        await Assert.That(Env.FakeEnvVars.ContainsKey(KicktippUsernameEnvVar)).IsFalse();
-        await Assert.That(Env.FakeEnvVars.ContainsKey(KicktippPasswordEnvVar)).IsFalse();
+        await Assert.That(Env.FakeEnvVars.ContainsKey(KicktippLoginCookieEnvVar)).IsFalse();
     }
 
     [Test]
@@ -309,20 +296,18 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
         Directory.CreateDirectory(orchestratorSecretsDirectory);
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.first-community"),
-            "KICKTIPP_USERNAME=first-user\nKICKTIPP_PASSWORD=first-pass");
+            "KICKTIPP_LOGIN_COOKIE=first-cookie");
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.second-community"),
-            "KICKTIPP_USERNAME=second-user\nKICKTIPP_PASSWORD=${KICKTIPP_PASSWORD}");
+            "KICKTIPP_LOGIN_COOKIE=${KICKTIPP_LOGIN_COOKIE}");
         var logger = new FakeLogger<PathUtilityAndEnvironmentHelperTests>();
 
         EnvironmentHelper.LoadCommunityKicktippCredentials(logger, "first-community");
         await Assert.That(() => EnvironmentHelper.LoadCommunityKicktippCredentials(logger, "second-community"))
             .Throws<InvalidOperationException>();
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("first-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("first-pass");
-        await Assert.That(Env.FakeEnvVars.ContainsKey(KicktippUsernameEnvVar)).IsFalse();
-        await Assert.That(Env.FakeEnvVars.ContainsKey(KicktippPasswordEnvVar)).IsFalse();
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("first-cookie");
+        await Assert.That(Env.FakeEnvVars.ContainsKey(KicktippLoginCookieEnvVar)).IsFalse();
     }
 
     [Test]
@@ -333,7 +318,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
         Directory.CreateDirectory(orchestratorSecretsDirectory);
         File.WriteAllText(
             Path.Combine(orchestratorSecretsDirectory, ".env.quoted-community"),
-            "KICKTIPP_USERNAME='user$name'\nKICKTIPP_PASSWORD=\"pass\\$word\"");
+            "KICKTIPP_LOGIN_COOKIE='cookie$name'");
         Env.FakeEnvVars["name"] = "must-not-expand";
         Env.FakeEnvVars["word"] = "must-not-expand";
 
@@ -341,8 +326,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
             new FakeLogger<PathUtilityAndEnvironmentHelperTests>(),
             "quoted-community");
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("user$name");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("pass$word");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("cookie$name");
         await Assert.That(Env.FakeEnvVars["name"]).IsEqualTo("must-not-expand");
         await Assert.That(Env.FakeEnvVars["word"]).IsEqualTo("must-not-expand");
     }
@@ -361,8 +345,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
     public async Task Invalid_community_slug_is_rejected_before_path_resolution_or_state_change(string community)
     {
         Directory.SetCurrentDirectory(TestDirectory);
-        Environment.SetEnvironmentVariable(KicktippUsernameEnvVar, "base-user");
-        Environment.SetEnvironmentVariable(KicktippPasswordEnvVar, "base-pass");
+        Environment.SetEnvironmentVariable(KicktippLoginCookieEnvVar, "base-cookie");
         Env.FakeEnvVars[SiblingOnlyEnvVar] = "unchanged";
 
         await Assert.That(() => EnvironmentHelper.LoadCommunityKicktippCredentials(
@@ -370,8 +353,7 @@ public class PathUtilityAndEnvironmentHelperTests : TempDirectoryTestBase
                 community))
             .Throws<ArgumentException>();
 
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippUsernameEnvVar)).IsEqualTo("base-user");
-        await Assert.That(Environment.GetEnvironmentVariable(KicktippPasswordEnvVar)).IsEqualTo("base-pass");
+        await Assert.That(Environment.GetEnvironmentVariable(KicktippLoginCookieEnvVar)).IsEqualTo("base-cookie");
         await Assert.That(Env.FakeEnvVars.Count).IsEqualTo(1);
         await Assert.That(Env.FakeEnvVars[SiblingOnlyEnvVar]).IsEqualTo("unchanged");
     }

@@ -1,5 +1,6 @@
 using AngleSharp;
 using AngleSharp.Dom;
+using KicktippIntegration.Authentication;
 using Microsoft.Extensions.Logging;
 
 namespace Orchestrator.Commands.Utility.Snapshots;
@@ -11,12 +12,14 @@ namespace Orchestrator.Commands.Utility.Snapshots;
 public class SnapshotClient : ISnapshotClient
 {
     private readonly HttpClient _httpClient;
+    private readonly HttpClient _publicHttpClient;
     private readonly ILogger _logger;
     private readonly IBrowsingContext _browsingContext;
 
-    public SnapshotClient(HttpClient httpClient, ILogger logger)
+    public SnapshotClient(HttpClient httpClient, ILogger logger, HttpClient? publicHttpClient = null)
     {
         _httpClient = httpClient;
+        _publicHttpClient = publicHttpClient ?? httpClient;
         _logger = logger;
         var config = Configuration.Default.WithDefaultLoader();
         _browsingContext = BrowsingContext.New(config);
@@ -29,7 +32,7 @@ public class SnapshotClient : ISnapshotClient
     public async Task<string?> FetchLoginPageAsync()
     {
         var url = "info/profil/login";
-        return await FetchPageAsync(url, "login");
+        return await FetchPageAsync(url, "login", _publicHttpClient);
     }
 
     /// <summary>
@@ -179,7 +182,7 @@ public class SnapshotClient : ISnapshotClient
                     break;
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not KicktippAuthenticationException)
             {
                 _logger.LogError(ex, "Error fetching spielinfo page: {Url}", currentUrl);
                 break;
@@ -205,12 +208,12 @@ public class SnapshotClient : ISnapshotClient
             : $"{url}?ansicht={ansichtParam}";
     }
 
-    private async Task<string?> FetchPageAsync(string url, string pageName)
+    private async Task<string?> FetchPageAsync(string url, string pageName, HttpClient? httpClient = null)
     {
         try
         {
             _logger.LogDebug("Fetching {PageName} from {Url}", pageName, url);
-            var response = await _httpClient.GetAsync(url);
+            var response = await (httpClient ?? _httpClient).GetAsync(url);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -222,7 +225,7 @@ public class SnapshotClient : ISnapshotClient
             _logger.LogDebug("Successfully fetched {PageName} ({Length} bytes)", pageName, content.Length);
             return content;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not KicktippAuthenticationException)
         {
             _logger.LogError(ex, "Exception fetching {PageName}", pageName);
             return null;
