@@ -67,7 +67,7 @@ This identity remains the plumbing identity and is now also an explicitly admitt
 
 ## Fixed configuration topology
 
-`production-primary` is Sol/`xhigh` with cap `10000`, match v3, bonus v1, and the existing Flex-first/Standard-fallback policy. `pes-production-reference`, `schadensfresse-production-copy`, `relaxdays-production-copy`, and `arena-production-copy` use that exact stored identity. The four admitted arena challengers are the exact self-contained rows above; no unresolved challenger template is deployed.
+[ADR-0088](../../plans/bundesliga-2026-27/decisions/0088-move-production-predictions-to-gpt-6-2-sol.md) sets the `production-primary` identity to `gpt-6.2-sol`/`xhigh`, cap `10000`, match v3, bonus v1, and Standard processing. This identity applies to `pes-production-reference`, `schadensfresse-production-copy`, `relaxdays-production-copy`, and `arena-production-copy` for runs triggered after the cutover. Runs that started before the cutover use their triggering commit's configuration. The manual Schadensfresse Champions League bonus uses its separately pinned GPT-5.6 Sol profile. The four arena challengers use the self-contained rows above.
 
 ## Credential resolution
 
