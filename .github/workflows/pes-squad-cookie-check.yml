@@ -1,0 +1,54 @@
+name: pes-squad Kicktipp cookie check
+
+on:
+  push:
+    branches:
+      - codex/pes-squad-cookie-check
+
+permissions: {}
+
+jobs:
+  check-cookie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the pes-squad session with a read-only GET
+        shell: pwsh
+        env:
+          KICKTIPP_LOGIN_COOKIE: ${{ secrets.PES_SQUAD_KICKTIPP_LOGIN_COOKIE }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:KICKTIPP_LOGIN_COOKIE)) {
+              throw 'Set the PES_SQUAD_KICKTIPP_LOGIN_COOKIE Actions secret before running this check.'
+          }
+
+          $page = [uri]'https://www.kicktipp.de/pes-squad/tippabgabe'
+          $session = [Microsoft.PowerShell.Commands.WebRequestSession]::new()
+          try {
+              $session.Cookies.Add($page, [System.Net.Cookie]::new('login', $env:KICKTIPP_LOGIN_COOKIE, '/'))
+          }
+          catch {
+              throw 'Could not load the login cookie. Use only its value from the browser.'
+          }
+
+          try {
+              $response = Invoke-WebRequest -Uri $page -Method Get -WebSession $session -SkipHttpErrorCheck -ErrorAction Stop
+          }
+          catch {
+              throw 'The read-only request to Kicktipp failed.'
+          }
+
+          $final = $response.BaseResponse.RequestMessage.RequestUri
+          if ($final.Host -eq $page.Host -and $final.AbsolutePath.EndsWith('/profil/login')) {
+              throw 'Kicktipp redirected the runner to login. The supplied cookie did not authenticate this request.'
+          }
+          if ($response.StatusCode -ne 200 -or $final -ne $page) {
+              throw "Kicktipp returned an unexpected response (HTTP $($response.StatusCode))."
+          }
+
+          $title = [regex]::Match($response.Content, '(?is)<title>(.*?)</title>').Groups[1].Value
+          $title = [net.webutility]::HtmlDecode($title).Trim()
+          if ($title -notmatch '^pes-squad\s*[-–]\s*Tippabgabe\s+kicktipp\.ai\s*\|\s*kicktipp$') {
+              throw 'The page title did not confirm the expected kicktipp.ai participant in pes-squad.'
+          }
+
+          Write-Host 'PASS: The GitHub runner reached the pes-squad prediction page as kicktipp.ai using the login cookie.'
