@@ -53,11 +53,8 @@ on:
         required: false
         type: string
     secrets:
-      kicktipp_username:
-        description: 'Kicktipp username'
-        required: false
-      kicktipp_password:
-        description: 'Kicktipp password'
+      kicktipp_login_cookie:
+        description: 'Kicktipp login cookie value'
         required: false
       firebase_project_id:
         description: 'Firebase project ID'
@@ -102,8 +99,7 @@ jobs:
           LANE: ${{ inputs.context_source_current_lane }}
           PRODUCER: ${{ inputs.context_source_producer_lane }}
           CONSUMERS: ${{ inputs.context_source_consumers }}
-          KICKTIPP_USERNAME: ${{ secrets.kicktipp_username }}
-          KICKTIPP_PASSWORD: ${{ secrets.kicktipp_password }}
+          KICKTIPP_LOGIN_COOKIE: ${{ secrets.kicktipp_login_cookie }}
           INPUT_COMMUNITY-CONTEXT: ${{ inputs.community_context }}
           INPUT_CYCLE-ID: ${{ inputs.context_source_cycle_id }}
           INPUT_CURRENT-LANE: ${{ inputs.context_source_current_lane }}
@@ -112,7 +108,7 @@ jobs:
         run: |
           if [[ "$SOURCE_ONLY" == true && "$SOURCE_ENABLED" != true ]]; then exit 1; fi
           if [[ "$SOURCE_ENABLED" == true && "$COMPETITION" != bundesliga-2026-27 ]]; then exit 1; fi
-          if [[ "$SOURCE_ONLY" != true && ( -z "$KICKTIPP_USERNAME" || -z "$KICKTIPP_PASSWORD" ) ]]; then exit 1; fi
+          if [[ "$SOURCE_ONLY" != true && -z "$KICKTIPP_LOGIN_COOKIE" ]]; then echo "::error::The Kicktipp login cookie is required."; exit 1; fi
           if [[ "$SOURCE_ENABLED" == true && "$SCOPE" != development && "$SCOPE" != production-live ]]; then exit 1; fi
           if [[ "$CONTINUATION_PROBE" == true && ( "$GITHUB_EVENT_NAME" != workflow_dispatch || "$SOURCE_ENABLED" != true || "$SOURCE_ONLY" == true || "$SCOPE" != production-live || "$COMMUNITY" != pes-squad || "$LANE" != pes-squad-context ) ]]; then exit 1; fi
           if [[ "$SOURCE_ENABLED" == true ]]; then
@@ -195,8 +191,7 @@ jobs:
             --markdown-summary-output "$GITHUB_STEP_SUMMARY" \
             --verbose
         env:
-          KICKTIPP_USERNAME: ${{ secrets.kicktipp_username }}
-          KICKTIPP_PASSWORD: ${{ secrets.kicktipp_password }}
+          KICKTIPP_LOGIN_COOKIE: ${{ secrets.kicktipp_login_cookie }}
           FIREBASE_PROJECT_ID: ${{ secrets.firebase_project_id }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.firebase_service_account_json }}
 

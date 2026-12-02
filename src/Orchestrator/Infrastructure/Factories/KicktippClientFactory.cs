@@ -3,8 +3,8 @@ using KicktippIntegration.Authentication;
 using KicktippIntegration.Transport;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Orchestrator.Commands.Utility.Snapshots;
+using System.Net;
 
 namespace Orchestrator.Infrastructure.Factories;
 
@@ -12,18 +12,23 @@ namespace Orchestrator.Infrastructure.Factories;
 /// Default implementation of <see cref="IKicktippClientFactory"/>.
 /// </summary>
 /// <remarks>
-/// Reads credentials from KICKTIPP_USERNAME and KICKTIPP_PASSWORD environment variables.
+/// Reads the session cookie from KICKTIPP_LOGIN_COOKIE.
 /// </remarks>
 public sealed class KicktippClientFactory : IKicktippClientFactory
 {
-    private static readonly Uri ProductionOrigin = new("https://www.kicktipp.de");
+    private static readonly Uri ProductionOrigin = new(KicktippAuthenticationHandler.DefaultBaseUrl);
+    private static readonly HttpClient PublicSnapshotHttpClient = new(new HttpClientHandler { UseCookies = false })
+    {
+        BaseAddress = ProductionOrigin,
+        Timeout = TimeSpan.FromMinutes(2)
+    };
     private const string BrowserUserAgent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36";
 
     private readonly IMemoryCache _memoryCache;
     private readonly ILoggerFactory _loggerFactory;
     private readonly Lazy<IKicktippClient> _client;
-    private readonly Lazy<KicktippOptions> _credentials;
+    private readonly Lazy<string> _loginCookie;
 
     public KicktippClientFactory(
         IMemoryCache memoryCache,
@@ -31,7 +36,7 @@ public sealed class KicktippClientFactory : IKicktippClientFactory
     {
         _memoryCache = memoryCache;
         _loggerFactory = loggerFactory;
-        _credentials = new Lazy<KicktippOptions>(LoadCredentials);
+        _loginCookie = new Lazy<string>(() => Environment.GetEnvironmentVariable("KICKTIPP_LOGIN_COOKIE") ?? string.Empty);
         _client = new Lazy<IKicktippClient>(InitializeClient);
     }
 
@@ -43,7 +48,7 @@ public sealed class KicktippClientFactory : IKicktippClientFactory
     {
         return CreateGenericAuthenticatedHttpClient(
             ProductionOrigin,
-            new System.Net.CookieContainer());
+            KicktippAuthenticationHandler.CreateCookieContainer(ProductionOrigin, _loginCookie.Value));
     }
 
     /// <inheritdoc />
@@ -51,29 +56,7 @@ public sealed class KicktippClientFactory : IKicktippClientFactory
     {
         var httpClient = CreateAuthenticatedHttpClient();
         var logger = _loggerFactory.CreateLogger<SnapshotClient>();
-        return new SnapshotClient(httpClient, logger);
-    }
-
-    private static KicktippOptions LoadCredentials()
-    {
-        var username = Environment.GetEnvironmentVariable("KICKTIPP_USERNAME");
-        var password = Environment.GetEnvironmentVariable("KICKTIPP_PASSWORD");
-
-        if (string.IsNullOrWhiteSpace(username))
-        {
-            throw new InvalidOperationException("KICKTIPP_USERNAME environment variable is required");
-        }
-
-        if (string.IsNullOrWhiteSpace(password))
-        {
-            throw new InvalidOperationException("KICKTIPP_PASSWORD environment variable is required");
-        }
-
-        return new KicktippOptions
-        {
-            Username = username,
-            Password = password
-        };
+        return new SnapshotClient(httpClient, logger, PublicSnapshotHttpClient);
     }
 
     private IKicktippClient InitializeClient() => BuildClient(ProductionOrigin);
@@ -81,27 +64,22 @@ public sealed class KicktippClientFactory : IKicktippClientFactory
     internal KicktippClient BuildClient(Uri origin)
     {
         ArgumentNullException.ThrowIfNull(origin);
-        var cookies = new System.Net.CookieContainer();
+        var cookies = KicktippAuthenticationHandler.CreateCookieContainer(origin, _loginCookie.Value);
         var httpClient = CreateGenericAuthenticatedHttpClient(origin, cookies);
         var strictTransport = new ChampionsLeagueBonusStrictTransport(origin, cookies, TimeSpan.FromMinutes(2));
         var clientLogger = _loggerFactory.CreateLogger<KicktippClient>();
         return new KicktippClient(httpClient, clientLogger, _memoryCache, strictTransport);
     }
 
-    private HttpClient CreateGenericAuthenticatedHttpClient(Uri origin, System.Net.CookieContainer cookies)
+    private static HttpClient CreateGenericAuthenticatedHttpClient(Uri origin, CookieContainer cookies)
     {
         var primaryHandler = new HttpClientHandler
         {
             CookieContainer = cookies,
             UseCookies = true,
-            AllowAutoRedirect = true
+            AllowAutoRedirect = false
         };
-        var options = Options.Create(_credentials.Value);
-        var authLogger = _loggerFactory.CreateLogger<KicktippAuthenticationHandler>();
-        var authHandler = new KicktippAuthenticationHandler(
-            options,
-            authLogger,
-            origin.GetLeftPart(UriPartial.Authority))
+        var authHandler = new KicktippAuthenticationHandler
         {
             InnerHandler = primaryHandler
         };

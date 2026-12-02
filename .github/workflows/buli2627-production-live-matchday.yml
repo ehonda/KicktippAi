@@ -36,8 +36,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.PES_SQUAD_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.PES_SQUAD_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.PES_SQUAD_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -60,8 +59,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.PES_SQUAD_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.PES_SQUAD_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.PES_SQUAD_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -87,8 +85,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.SCHADENSFRESSE_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.SCHADENSFRESSE_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -111,8 +108,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.SCHADENSFRESSE_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.SCHADENSFRESSE_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.SCHADENSFRESSE_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -138,8 +134,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.RELAXDAYS_TIPPT_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.RELAXDAYS_TIPPT_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.RELAXDAYS_TIPPT_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -162,8 +157,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.RELAXDAYS_TIPPT_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.RELAXDAYS_TIPPT_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.RELAXDAYS_TIPPT_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -189,8 +183,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -213,8 +206,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_XHIGH_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -240,8 +232,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -264,8 +255,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_SOL_HIGH_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -291,8 +281,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -315,8 +304,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_MEDIUM_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -342,8 +330,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -366,8 +353,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_TERRA_XHIGH_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -393,8 +379,7 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
 
@@ -417,8 +402,7 @@ jobs:
       force_prediction: false
       max_repredictions: 2
     secrets:
-      kicktipp_username: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.EHONDA_AI_ARENA_GPT_5_6_LUNA_NONE_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
       openai_api_key: ${{ secrets.OPENAI_API_KEY }}
@@ -458,7 +442,6 @@ jobs:
       context_source_producer_lane: "pes-squad-context"
       context_source_consumers: "pes-squad-context,schadensfresse-context,relaxdays-tippt-context,arena-sol-xhigh-context,arena-sol-high-context,arena-luna-medium-context,arena-terra-xhigh-context,arena-luna-none-context"
     secrets:
-      kicktipp_username: ${{ secrets.PES_SQUAD_KICKTIPP_USERNAME }}
-      kicktipp_password: ${{ secrets.PES_SQUAD_KICKTIPP_PASSWORD }}
+      kicktipp_login_cookie: ${{ secrets.PES_SQUAD_KICKTIPP_LOGIN_COOKIE }}
       firebase_project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
       firebase_service_account_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}

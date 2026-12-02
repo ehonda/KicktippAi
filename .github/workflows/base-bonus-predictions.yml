@@ -87,11 +87,8 @@ on:
         type: number
         default: 2
     secrets:
-      kicktipp_username:
-        description: 'Kicktipp username for this community'
-        required: true
-      kicktipp_password:
-        description: 'Kicktipp password for this community'
+      kicktipp_login_cookie:
+        description: 'Kicktipp login cookie value'
         required: true
       firebase_project_id:
         description: 'Firebase project ID'
@@ -241,8 +238,7 @@ jobs:
           fi
           dotnet run --project src/Orchestrator --configuration Release -- verify-bonus "$MODEL" --community "$COMMUNITY" --community-context "$COMMUNITY_CONTEXT" --competition "$COMPETITION" --reasoning-effort "$REASONING_EFFORT" --max-output-tokens "$MAX_OUTPUT_TOKENS" --prompt-source "$PROMPT_SOURCE" --langfuse-prompt-name "$LANGFUSE_PROMPT_NAME" --langfuse-prompt-version "$LANGFUSE_PROMPT_VERSION" --bonus-context-document-budget "$BONUS_CONTEXT_DOCUMENT_BUDGET" --bonus-context-token-budget "$BONUS_CONTEXT_TOKEN_BUDGET" --check-outdated --agent --verbose "${PROMPT_LABEL_FLAGS[@]}"
         env:
-          KICKTIPP_USERNAME: ${{ secrets.kicktipp_username }}
-          KICKTIPP_PASSWORD: ${{ secrets.kicktipp_password }}
+          KICKTIPP_LOGIN_COOKIE: ${{ secrets.kicktipp_login_cookie }}
           FIREBASE_PROJECT_ID: ${{ secrets.firebase_project_id }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.firebase_service_account_json }}
           OPENAI_API_KEY: ${{ secrets.openai_api_key }}
@@ -280,8 +276,7 @@ jobs:
 
           dotnet run --project src/Orchestrator --configuration Release -- bonus "$MODEL" --community "$COMMUNITY" --community-context "$COMMUNITY_CONTEXT" --competition "$COMPETITION" --reasoning-effort "$REASONING_EFFORT" --max-output-tokens "$MAX_OUTPUT_TOKENS" --prompt-source "$PROMPT_SOURCE" --langfuse-prompt-name "$LANGFUSE_PROMPT_NAME" --langfuse-prompt-version "$LANGFUSE_PROMPT_VERSION" --bonus-context-document-budget "$BONUS_CONTEXT_DOCUMENT_BUDGET" --bonus-context-token-budget "$BONUS_CONTEXT_TOKEN_BUDGET" --override-kicktipp --verbose --agent "${PREDICTION_FLAGS[@]}"
         env:
-          KICKTIPP_USERNAME: ${{ secrets.kicktipp_username }}
-          KICKTIPP_PASSWORD: ${{ secrets.kicktipp_password }}
+          KICKTIPP_LOGIN_COOKIE: ${{ secrets.kicktipp_login_cookie }}
           FIREBASE_PROJECT_ID: ${{ secrets.firebase_project_id }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.firebase_service_account_json }}
           OPENAI_API_KEY: ${{ secrets.openai_api_key }}
@@ -304,8 +299,7 @@ jobs:
           fi
           dotnet run --project src/Orchestrator --configuration Release -- verify-bonus "$MODEL" --community "$COMMUNITY" --community-context "$COMMUNITY_CONTEXT" --competition "$COMPETITION" --reasoning-effort "$REASONING_EFFORT" --max-output-tokens "$MAX_OUTPUT_TOKENS" --prompt-source "$PROMPT_SOURCE" --langfuse-prompt-name "$LANGFUSE_PROMPT_NAME" --langfuse-prompt-version "$LANGFUSE_PROMPT_VERSION" --bonus-context-document-budget "$BONUS_CONTEXT_DOCUMENT_BUDGET" --bonus-context-token-budget "$BONUS_CONTEXT_TOKEN_BUDGET" --check-outdated --agent --verbose "${PROMPT_LABEL_FLAGS[@]}"
         env:
-          KICKTIPP_USERNAME: ${{ secrets.kicktipp_username }}
-          KICKTIPP_PASSWORD: ${{ secrets.kicktipp_password }}
+          KICKTIPP_LOGIN_COOKIE: ${{ secrets.kicktipp_login_cookie }}
           FIREBASE_PROJECT_ID: ${{ secrets.firebase_project_id }}
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.firebase_service_account_json }}
           OPENAI_API_KEY: ${{ secrets.openai_api_key }}

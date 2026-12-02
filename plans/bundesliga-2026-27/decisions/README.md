@@ -60,7 +60,7 @@ remain authoritative.
 | [0049](0049-preregister-gpt-5-6-candidate-evidence.md) | GPT-5.6 candidate preregistration | Accepted |
 | [0050](0050-publish-enriched-launch-rosters-with-derived-team-subtotals.md) | Enriched launch rosters and team subtotals | Accepted |
 | [0051](0051-require-explicit-launch-roster-enrichment-overlay.md) | Explicit launch-roster enrichment overlay | Accepted |
-| [0052](0052-select-production-model-community-matrix-and-match-prompt-v3.md) | Production model, community matrix, and match prompt v3 | Accepted |
+| [0052](0052-select-production-model-community-matrix-and-match-prompt-v3.md) | Production model, community matrix, and match prompt v3 | Accepted. ADR-0088 supersedes the production model and service tier. |
 | [0053](0053-schedule-the-production-live-matchday-lane.md) | Production-live matchday schedule | Accepted |
 | [0054](0054-copy-schadensfresse-bundesliga-from-pes-squad.md) | Copy schadensfresse Bundesliga from pes-squad | Accepted |
 | [0055](0055-add-schadensfresse-to-production-live-lane.md) | Schadensfresse in the production-live lane | Accepted |
@@ -93,7 +93,7 @@ remain authoritative.
 | [0085](0085-isolate-optional-club-elo-refresh.md) | Isolate optional Club Elo refresh; finite release gates | Accepted; partially succeeded by ADR-0086 |
 | [0086](0086-bound-live-club-elo-replay-gate.md) | Bound live Club Elo replay evidence after GitHub artifact loss | Accepted; partial successor to ADR-0083/0085 |
 | [0087](0087-validate-retained-club-elo-publications-and-no-change-health.md) | Retained Club Elo authority and no-change health | Accepted; partial successor to ADR-0074/0081 |
-| [0088](0088-move-production-predictions-to-gpt-6-2-sol.md) | Move production predictions to GPT-6.2 Sol | Proposed; partial successor to ADR-0052 |
+| [0088](0088-move-production-predictions-to-gpt-6-2-sol.md) | Move production predictions to GPT-6.2 Sol | Accepted. Partial successor to ADR-0052. |
 
 ## P1-04/P1-05 activation status — 2026-09-30
 
